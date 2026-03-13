@@ -1,77 +1,77 @@
 import { gql } from '@apollo/client';
 
-export const CREATE_OPERATION = gql`
-  mutation CreateOperation($input: OperationInput!) {
-    createOperation(input: $input) {
+// Fragmento reutilizable para campos de empresa
+const COMPANY_FIELDS = gql`
+  fragment CompanyFields on Company {
+    id
+    name
+    classColor
+    priceLink
+    customerTypeId
+  }
+`;
+
+// Crea una nueva empresa dentro de un tipo de cliente
+export const CREATE_COMPANY = gql`
+  ${COMPANY_FIELDS}
+  mutation CreateCompany($input: CreateCompanyInput!) {
+    createCompany(input: $input) {
+      ...CompanyFields
+    }
+  }
+`;
+
+// Edita los datos de una empresa existente
+export const UPDATE_COMPANY = gql`
+  ${COMPANY_FIELDS}
+  mutation UpdateCompany($id: Int!, $input: UpdateCompanyInput!) {
+    updateCompany(id: $id, input: $input) {
+      ...CompanyFields
+    }
+  }
+`;
+
+// Elimina una empresa y sus configs asociadas
+export const DELETE_COMPANY = gql`
+  mutation DeleteCompany($id: Int!) {
+    deleteCompany(id: $id)
+  }
+`;
+
+// Guarda múltiples márgenes en una sola llamada
+export const UPSERT_MANY_OPERATION_CONFIGS = gql`
+  mutation UpsertManyOperationConfigs($inputs: [UpsertOperationConfigInput!]!) {
+    upsertManyOperationConfigs(inputs: $inputs) {
       id
-      name
-      order
-      costs {
+      margin
+      hasAlert
+      volumeRange {
         id
-        customerTypeId
-        companyId
-        basePrice
-        priceLink
-        v300
-        v500
-        v1T
-        v3T
-        v5T
-        v10T
-        v20T
-        v30T
+        label
+        sortOrder
+      }
+      customerType {
+        id
+      }
+      operation {
+        id
       }
     }
   }
 `;
 
-export const UPDATE_OPERATION = gql`
-  mutation UpdateOperation($id: ID!, $input: OperationInput!) {
-    updateOperation(id: $id, input: $input) {
+// Guarda un único margen
+export const UPSERT_OPERATION_CONFIG = gql`
+  mutation UpsertOperationConfig($input: UpsertOperationConfigInput!) {
+    upsertOperationConfig(input: $input) {
       id
-      name
-      order
-      costs {
+      margin
+      hasAlert
+      volumeRange {
         id
-        customerTypeId
-        companyId
-        basePrice
-        priceLink
-        v300
-        v500
-        v1T
-        v3T
-        v5T
-        v10T
-        v20T
-        v30T
+        label
+        sortOrder
       }
     }
-  }
-`;
-
-export const SAVE_OPERATION_COSTS = gql`
-  mutation SaveOperationCosts($costs: [OperationCostInput!]!) {
-    saveOperationCosts(costs: $costs) {
-      id
-      customerTypeId
-      companyId
-      basePrice
-      priceLink
-      v300
-      v500
-      v1T
-      v3T
-      v5T
-      v10T
-      v20T
-      v30T
-    }
-  }
-`;
-
-export const DELETE_OPERATION = gql`
-  mutation DeleteOperation($id: ID!) {
-    deleteOperation(id: $id)
   }
 `;

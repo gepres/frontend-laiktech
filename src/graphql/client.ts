@@ -1,5 +1,6 @@
 import { ApolloClient, InMemoryCache, HttpLink } from '@apollo/client';
 
+// Cliente Apollo apuntando al backend local
 const httpLink = new HttpLink({
   uri: 'http://localhost:4000/graphql',
 });

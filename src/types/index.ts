@@ -1,75 +1,94 @@
-export type VolumeKey = 'v300' | 'v500' | 'v1T' | 'v3T' | 'v5T' | 'v10T' | 'v20T' | 'v30T';
-
-export interface VolumeColumn {
-  key: VolumeKey;
-  label: string;
-}
+// Tipos base del dominio
 
 export interface Plant {
-  id: string;
+  id: number;
   name: string;
-}
-
-export interface CustomerType {
-  id: string;
-  name: string;
-  clientCount: number;
-  color?: string;
-}
-
-export interface Company {
-  id: string;
-  name: string;
-  customerTypeId: string;
-  classColor?: string;
-  priceLink?: string;
-}
-
-export interface OperationCost {
-  id: string;
-  customerTypeId: string;
-  companyId?: string | null;
-  basePrice: number;
-  priceLink: string;
-  v300: number;
-  v500: number;
-  v1T: number;
-  v3T: number;
-  v5T: number;
-  v10T: number;
-  v20T: number;
-  v30T: number;
+  country: string;
 }
 
 export interface Operation {
-  id: string;
+  id: number;
   name: string;
   order: number;
-  costs: OperationCost[];
 }
 
-export interface OperationFormData {
+export interface CustomerType {
+  id: number;
   name: string;
-  order: number;
-  plantId: string;
-}
-
-export interface OperationCostFormData {
-  operationId: string;
-  customerTypeId: string;
-  companyId?: string;
-  plantId: string;
+  clientCount: number;
   basePrice: number;
-  priceLink: string;
-  v300: number;
-  v500: number;
-  v1T: number;
-  v3T: number;
-  v5T: number;
-  v10T: number;
-  v20T: number;
-  v30T: number;
+  companies: Company[];
 }
 
-export type EditedCells = Record<string, Record<VolumeKey, number>>;
-// key: `${costId}` or `${operationId}-${customerTypeId}-${companyId??''}`
+export interface Company {
+  id: number;
+  name: string;
+  classColor?: string | null;
+  priceLink?: string | null;
+  // customerTypeId se obtiene del contexto padre, no del objeto Company
+}
+
+export interface VolumeRange {
+  id: number;
+  label: string;
+  valueKg: number;
+  sortOrder: number;
+}
+
+export interface OperationConfig {
+  id: number;
+  margin: number;
+  hasAlert: boolean;
+  operation: Operation;
+  customerType: CustomerType;
+  company?: Company | null;
+  volumeRange: VolumeRange;
+}
+
+// Configs de una empresa para todos los rangos
+export interface CompanyConfig {
+  company: Company;
+  configs: OperationConfig[];
+}
+
+// Configs de un tipo de cliente + sus empresas expandibles
+export interface CustomerTypeConfig {
+  customerType: CustomerType;
+  configs: OperationConfig[];
+  companyConfigs: CompanyConfig[];
+}
+
+// Operación con todos sus configs agrupados
+export interface OperationWithConfigs {
+  operation: Operation;
+  customerTypeConfigs: CustomerTypeConfig[];
+}
+
+// Input para guardar un margen (companyId null = nivel tipo de cliente)
+export interface UpsertConfigInput {
+  plantId: number;
+  operationId: number;
+  customerTypeId: number;
+  companyId?: number | null;
+  volumeRangeId: number;
+  margin: number;
+}
+
+// Celda editada: clave "opId-ctId-compId-vrId" (compId=0 → nivel tipo)
+export type EditedCells = Record<string, number>;
+
+// Modal para editar costos en bloque
+export interface CostModalState {
+  open: boolean;
+  operationId?: number;
+  customerTypeId?: number;
+  companyId?: number | null;
+}
+
+// Modal para crear/editar empresa
+export interface CompanyModalState {
+  open: boolean;
+  mode: 'create' | 'edit';
+  company?: Company;
+  customerTypeId?: number;   // ID del tipo al que pertenece la empresa
+}

@@ -1,22 +1,33 @@
-import type { VolumeColumn, VolumeKey } from '../types';
+import type { VolumeRange } from '../types';
 
-export const VOLUME_COLUMNS: VolumeColumn[] = [
-  { key: 'v300', label: '300' },
-  { key: 'v500', label: '500' },
-  { key: 'v1T', label: '1T' },
-  { key: 'v3T', label: '3T' },
-  { key: 'v5T', label: '5T' },
-  { key: 'v10T', label: '10T' },
-  { key: 'v20T', label: '20T' },
-  { key: 'v30T', label: '30T' },
-];
-
-export const VOLUME_KEYS: VolumeKey[] = VOLUME_COLUMNS.map((c) => c.key);
-
-export function buildCellKey(operationId: string, customerTypeId: string, companyId?: string | null): string {
-  return `${operationId}-${customerTypeId}-${companyId ?? ''}`;
+// Genera la clave única para una celda editada
+// companyId=0 significa nivel tipo de cliente (sin empresa)
+export function buildCellKey(
+  operationId: number,
+  customerTypeId: number,
+  companyId: number | null | undefined,
+  volumeRangeId: number
+): string {
+  return `${operationId}-${customerTypeId}-${companyId ?? 0}-${volumeRangeId}`;
 }
 
-export function formatMargin(value: number): string {
-  return `${value} %`;
+// Parsea la clave de celda a sus componentes
+export function parseCellKey(key: string): {
+  operationId: number;
+  customerTypeId: number;
+  companyId: number | null;
+  volumeRangeId: number;
+} {
+  const [operationId, customerTypeId, companyIdRaw, volumeRangeId] = key.split('-').map(Number);
+  return {
+    operationId,
+    customerTypeId,
+    companyId: companyIdRaw === 0 ? null : companyIdRaw,
+    volumeRangeId,
+  };
+}
+
+// Ordena los rangos de volumen por sortOrder
+export function sortVolumeRanges(ranges: VolumeRange[]): VolumeRange[] {
+  return [...ranges].sort((a, b) => a.sortOrder - b.sortOrder);
 }
